@@ -1,0 +1,47 @@
+import matplotlib.pyplot as plt
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit_aer import AerSimulator
+from qiskit_aer.noise import NoiseModel, depolarizing_error
+
+# Define the Problem
+# Imagine 4 nodes in a ring : 0-1, 1-2, 2-3, 3-0.
+# We want to find the partition that cuts the maximum number of edges.
+# For a 4-node ring, the optimal cuts split the graph cleanly (eg: states 0101 or 1010).
+
+def create_qaoa_circuit(gamma, beta):
+    qc = QuantumCircuit(4, 4)
+
+    #Step A: Put all qubits in a uniform superposition (+state)
+    qc.h(range(4))
+
+    #Step B: Cost unitary (Problem Hamiltonian for a ring graph)
+    # Edges: [(0, 1), (1, 2), (2, 3), (3, 0)]
+    edges = [(0, 1), (1, 2), (2, 3), (3, 0)]
+    for u, v in edges:
+        qc.rzz(2 * gamma, u, v)
+
+    #Step C: Mixer unitary (Driver Hamiltonian)
+    for qubit in range(4):
+        qc.rx(2 * beta, qubit)
+
+    #Step D: Measure all qubits
+    qc.measure(range(4), range(4))
+    return qc
+
+#Choose arbitary angle parameters for this quick demo (gamma, beta)
+gamma_val = np.pi / 4
+beta_val = np.pi / 8
+circuit = create_qaoa_circuit(gamma_val, beta_val)
+
+#RUN
+ideal_simulator = AerSimulator()
+ideal_job = ideal_simulator.run(circuit, shots = 1000)
+ideal_counts = ideal_job.result().get_counts()
+
+print("Ideal Counts (No Noise):", ideal_counts)
+
+
+# Output : Ideal Counts (No Noise): {'0101': 112, '1100': 133, '1001': 127, '1010': 131, '0110': 120, '0011': 129, '1111': 125, '0000': 123}
+#
+#
