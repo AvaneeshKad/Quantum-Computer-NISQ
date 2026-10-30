@@ -43,5 +43,20 @@ print("Ideal Counts (No Noise):", ideal_counts)
 
 
 # Output : Ideal Counts (No Noise): {'0101': 112, '1100': 133, '1001': 127, '1010': 131, '0110': 120, '0011': 129, '1111': 125, '0000': 123}
-#
-#
+
+# Now to use the NISQ - Noise Simulation with Qiskit_Aer's NoiseModel
+
+
+noise_model = NoiseModel()
+error_two_qubit = depolarizing_error(0.05, 2)
+noise_model.add_all_qubit_quantum_error(error_two_qubit, ['rzz'])
+
+#Simulator
+noisy_simulator = AerSimulator(noise_model=noise_model)
+noisy_job = noisy_simulator.run(circuit, shots = 1000)
+noisy_count = noisy_job.result().get_couts()
+
+print("Noisy Counts (With hardware noise):", noisy_count)
+
+#Output :
+# Ideal Counts (No Noise): {'1111': 124, '0101': 134, '0011': 103, '0110': 120, '0000': 136, '1001': 119, '1100': 134, '1010': 130}
