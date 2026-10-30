@@ -27,7 +27,9 @@ def create_qaoa_circuit(gamma, beta):
 
     #Step D: Measure all qubits
     qc.measure(range(4), range(4))
+    print(qc.draw())
     return qc
+
 
 #Choose arbitary angle parameters for this quick demo (gamma, beta)
 gamma_val = np.pi / 4
