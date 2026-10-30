@@ -54,9 +54,18 @@ noise_model.add_all_qubit_quantum_error(error_two_qubit, ['rzz'])
 #Simulator
 noisy_simulator = AerSimulator(noise_model=noise_model)
 noisy_job = noisy_simulator.run(circuit, shots = 1000)
-noisy_count = noisy_job.result().get_couts()
+noisy_count = noisy_job.result().get_counts()
 
 print("Noisy Counts (With hardware noise):", noisy_count)
 
 #Output :
 # Ideal Counts (No Noise): {'1111': 124, '0101': 134, '0011': 103, '0110': 120, '0000': 136, '1001': 119, '1100': 134, '1010': 130}
+#
+# # Visulize
+# Because Visulization is the best friend of machine learning, quantum computing, and python
+
+from qiskit.visualization import plot_histogram
+fig = plot_histogram([ideal_counts, noisy_count], legend=['Ideal', 'Noisy'], figsize=(12, 6))
+plt.title("QAOA Max-cut: Ideal vs. Noisy Probability Distribution")
+plt.savefig("qaoa_comparison.png")
+print("\nSaved comparison chart to 'qaoa_comparison.png'!")
